@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바이브코딩 성장 경로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg1:#d9f0cf; --bg2:#c3e6d8;
+    --leaf:#6bbf59; --leaf-deep:#3d8b47; --leaf-dark:#2c6b38; --leaf-soft:#e8f6df;
+    --mint:#a8e0bd; --gold:#ffcf5c; --gold-deep:#e8a52e; --coral:#ff9a8f;
+    --cream:#fffdf5; --ink:#2e4632; --ink-soft:#6d8a72; --lock:#b7c4b9;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:'Gowun Dodum',sans-serif; color:var(--ink); min-height:100vh; padding:20px;
+    background: repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 24px),
+                linear-gradient(160deg,var(--bg1),var(--bg2));
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h3,.jua,.stage-name,.opt-name,.action-btn,.step-title,.act-name,.track-title,.track-badge,.nav-btn,.chosen-badge,.stage-label,.done-name { font-family:'Jua',sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  .pxbox { background:var(--cream); border:3px solid var(--leaf-dark); border-radius:16px; box-shadow:0 5px 0 var(--leaf-dark); }
+
+  /* 히어로 */
+  .hero { position:relative; text-align:center; padding:24px; margin-bottom:18px; overflow:hidden;
+    background:linear-gradient(135deg,var(--leaf),var(--leaf-deep)); border:3px solid var(--leaf-dark); border-radius:20px; box-shadow:0 6px 0 var(--leaf-dark); }
+  .hero::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,transparent 6px 14px); }
+  .hero .ribbon { display:inline-block; background:var(--gold); color:#6b4a10; border:2.5px solid #b9821f; border-radius:999px; font-family:'Jua'; font-size:13px; padding:5px 16px; margin-bottom:10px; box-shadow:0 3px 0 #b9821f; position:relative; }
+  .hero h1 { color:#fff; font-size:31px; text-shadow:0 3px 0 var(--leaf-dark); position:relative; }
+  .hero p { color:#eafbe3; font-size:13.5px; margin-top:7px; position:relative; }
+
+  /* 스텝 인디케이터 */
+  .stepper { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:16px; }
+  .stepper .st { display:flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px;
+    background:#fff; border:2.5px solid #dbe6d7; color:var(--ink-soft); font-family:'Jua'; font-size:13px; }
+  .stepper .st .dot { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:12px; background:#dbe6d7; color:#fff; }
+  .stepper .st.active { background:linear-gradient(180deg,var(--leaf),var(--leaf-deep)); color:#fff; border-color:var(--leaf-dark); box-shadow:0 3px 0 var(--leaf-dark); }
+  .stepper .st.active .dot { background:#fff; color:var(--leaf-deep); }
+  .stepper .st.done { background:var(--leaf-soft); color:var(--leaf-deep); border-color:var(--leaf); box-shadow:0 3px 0 var(--leaf); cursor:pointer; }
+  .stepper .st.done .dot { background:var(--leaf); }
+  .stepper .arrow { color:var(--ink-soft); font-size:16px; }
+
+  .screen { display:none; }
+  .screen.on { display:block; animation:slidein .3s cubic-bezier(.2,.8,.3,1); }
+  @keyframes slidein { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .step-head { display:flex; align-items:center; gap:12px; margin:0 0 16px; flex-wrap:wrap; }
+  .step-num { width:38px; height:38px; flex-shrink:0; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(180deg,var(--gold),var(--gold-deep)); color:#fff; font-family:'Jua'; font-size:19px;
+    border:2.5px solid #b9821f; box-shadow:0 3px 0 #b9821f; }
+  .step-title { font-size:19px; color:var(--leaf-dark); }
+  .step-title small { display:block; font-family:'Gowun Dodum'; font-size:12.5px; color:var(--ink-soft); font-weight:400; margin-top:2px; }
+  .chosen-badge { display:inline-flex; align-items:center; gap:8px; margin-left:auto; padding:7px 14px; border-radius:999px;
+    background:#eafbe0; border:2.5px solid var(--leaf-deep); color:var(--leaf-dark); font-size:13px; }
+  .chosen-badge .tier { font-size:11px; padding:1px 7px; border-radius:6px; background:var(--leaf-deep); color:#fff; }
+  .chosen-badge.adv { background:#fff6df; border-color:var(--gold-deep); color:#a5761a; }
+  .chosen-badge.adv .tier { background:var(--gold-deep); }
+
+  /* STEP1 활동 선택 */
+  .step1 { padding:22px; }
+  .track-wrap { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .track { border-radius:16px; padding:15px 15px 17px; }
+  .track.basic { background:linear-gradient(160deg,#eef7e8,#e2f2da); border:2.5px solid var(--leaf-deep); }
+  .track.adv   { background:linear-gradient(160deg,#fff6e2,#ffeecb); border:2.5px solid var(--gold-deep); }
+  .track-head { display:flex; align-items:center; gap:9px; margin-bottom:4px; }
+  .track-badge { font-size:13px; color:#fff; padding:4px 14px; border-radius:999px; }
+  .track.basic .track-badge { background:var(--leaf-deep); box-shadow:0 2px 0 var(--leaf-dark); }
+  .track.adv   .track-badge { background:var(--gold-deep); box-shadow:0 2px 0 #b9821f; }
+  .track-title { font-size:16px; }
+  .track.basic .track-title { color:var(--leaf-dark); }
+  .track.adv   .track-title { color:#a5761a; }
+  .track-sub { font-size:11.5px; color:var(--ink-soft); margin:2px 0 12px; }
+  .set-note { font-size:11px; color:var(--ink-soft); margin-top:10px; padding:8px 10px; background:rgba(255,255,255,.6); border-radius:9px; line-height:1.4; }
+  .set-note b { font-family:'Jua'; }
+  .act-list { display:flex; flex-direction:column; gap:10px; }
+  .act-card { position:relative; cursor:pointer; background:#fff; border-radius:13px;
+    padding:12px 14px 12px 12px; display:flex; align-items:center; gap:11px; text-align:left;
+    transition:all .14s cubic-bezier(.2,.8,.3,1.2); }
+  .track.basic .act-card { border:2.5px solid #d3e5cc; box-shadow:0 3px 0 #d3e5cc; }
+  .track.adv   .act-card { border:2.5px solid #f0dcae; box-shadow:0 3px 0 #f0dcae; }
+  .act-card:hover { transform:translateY(-1px); }
+  .act-card.sel { transform:translateY(-1px); }
+  .track.basic .act-card.sel { border-color:var(--leaf-deep); background:linear-gradient(160deg,#eafbe0,#dff5e4); box-shadow:0 4px 0 var(--leaf-dark); }
+  .track.adv   .act-card.sel { border-color:var(--gold-deep); background:linear-gradient(160deg,#fff6df,#ffeec4); box-shadow:0 4px 0 #b9821f; }
+  .act-no { width:26px; height:26px; flex-shrink:0; border-radius:8px; display:grid; place-items:center; font-size:14px; color:#fff; }
+  .track.basic .act-no { background:var(--leaf); }
+  .track.adv   .act-no { background:var(--gold-deep); }
+  .act-emoji { font-size:24px; flex-shrink:0; }
+  .act-body { flex:1; min-width:0; }
+  .act-name { font-size:14.5px; color:var(--ink); line-height:1.2; }
+  .act-desc { font-size:11px; color:var(--ink-soft); margin-top:3px; line-height:1.35; }
+  .act-card .pick { position:absolute; top:-10px; right:-8px; width:26px; height:26px; border-radius:50%;
+    color:#fff; display:none; place-items:center; font-size:14px; border:2.5px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+  .track.basic .act-card .pick { background:var(--leaf-deep); }
+  .track.adv   .act-card .pick { background:var(--gold-deep); }
+  .act-card.sel .pick { display:grid; }
+  .api-hint { margin-top:12px; padding:11px 13px; border-radius:11px; cursor:pointer; text-align:center; font-size:12px; color:#8a6520;
+    background:linear-gradient(160deg,#fff6df,#ffeec4); border:2px dashed var(--gold-deep); transition:all .12s; }
+  .api-hint:hover { background:linear-gradient(160deg,#fdeecb,#f9ddb0); }
+  .api-hint b { color:#6b4a10; }
+
+  /* 네비 버튼 */
+  .nav-btns { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; }
+  .nav-btn { cursor:pointer; font-size:14.5px; padding:12px 22px; border-radius:13px; border:none; transition:all .12s; }
+  .nav-next { background:linear-gradient(180deg,var(--leaf),var(--leaf-deep)); color:#fff; box-shadow:0 4px 0 var(--leaf-dark); }
+  .nav-next:active { transform:translateY(2px); box-shadow:0 2px 0 var(--leaf-dark); }
+  .nav-next:disabled { background:#dfe6dd; color:#a8b3a9; cursor:not-allowed; box-shadow:0 4px 0 #cbd4ca; }
+  .nav-back { background:#fff; color:var(--ink-soft); border:2.5px solid #cbd4ca; box-shadow:0 4px 0 #cbd4ca; }
+  .nav-back:active { transform:translateY(2px); box-shadow:0 2px 0 #cbd4ca; }
+
+  /* STEP2 경로 흐름 */
+  .step2 { padding:22px; }
+  .flow { display:flex; flex-direction:column; align-items:center; gap:0; margin-top:6px; }
+  .stage { width:100%; max-width:640px; }
+  .stage.wide { max-width:700px; }
+  .stage-label { text-align:center; font-size:12.5px; color:var(--ink-soft); margin-bottom:9px; }
+  .stage-label b { color:var(--leaf-deep); }
+  .stage-label .pick-hint { display:inline-block; color:#fff; background:var(--gold-deep); font-family:'Jua'; font-size:10px;
+    padding:1px 8px; border-radius:999px; margin-left:7px; vertical-align:1px; }
+  /* 고정 단계(선택 없음) */
+  .fixed-node { display:flex; align-items:center; gap:14px; justify-content:center;
+    background:linear-gradient(160deg,#eafbe0,#d4f2dc); border:3px solid var(--leaf-deep); border-radius:16px;
+    padding:15px 20px; box-shadow:0 4px 0 var(--leaf-dark), 0 0 18px rgba(107,191,89,.4); }
+  .fixed-node .logo { width:44px; height:44px; flex-shrink:0; }
+  .fixed-node .logo svg { width:100%; height:100%; }
+  .fixed-node .fn-body { text-align:left; }
+  .fixed-node .fn-name { font-family:'Jua'; font-size:17px; color:var(--leaf-dark); }
+  .fixed-node .fn-role { font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .fixed-node .fn-lock { margin-left:auto; font-size:11px; color:var(--leaf-deep); background:#fff; padding:3px 10px; border-radius:999px; border:1.5px solid var(--leaf); font-family:'Jua'; }
+  /* 갈림길 단계 */
+  .fork { display:grid; gap:12px; }
+  .fork.two { grid-template-columns:1fr 1fr; }
+  .fork.three { grid-template-columns:1fr 1fr 1fr; }
+  .opt { position:relative; cursor:pointer; background:#fff; border-radius:15px; padding:16px 12px 14px; text-align:center;
+    border:3px solid #e0e8de; box-shadow:0 4px 0 #e0e8de; transition:all .15s cubic-bezier(.2,.8,.3,1.2); }
+  .opt:hover { transform:translateY(-2px); border-color:var(--mint); box-shadow:0 6px 0 var(--mint); }
+  .opt.sel { border-color:var(--leaf-deep); background:linear-gradient(160deg,#eafbe0,#d4f2dc);
+    box-shadow:0 4px 0 var(--leaf-dark), 0 0 18px rgba(107,191,89,.45); }
+  .opt .logo { width:42px; height:42px; margin:0 auto 8px; display:grid; place-items:center; font-size:26px; }
+  .opt .logo svg { width:100%; height:100%; }
+  .opt.sel .logo { filter:drop-shadow(0 0 6px rgba(255,207,92,.8)); }
+  .opt .opt-name { font-size:15px; color:var(--ink); line-height:1.2; }
+  .opt.sel .opt-name { color:var(--leaf-dark); }
+  .opt .opt-role { font-size:10.5px; color:var(--ink-soft); margin-top:4px; line-height:1.3; }
+  .opt .pick { position:absolute; top:-10px; right:-8px; width:26px; height:26px; border-radius:50%; background:var(--leaf-deep);
+    color:#fff; display:none; place-items:center; font-size:14px; border:2.5px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+  .opt.sel .pick { display:grid; }
+  .opt .reco-flag { position:absolute; top:-9px; left:10px; background:var(--gold-deep); color:#fff; font-family:'Jua'; font-size:10px;
+    padding:2px 9px; border-radius:999px; border:2px solid #fff; box-shadow:0 2px 3px rgba(0,0,0,.15); display:none; }
+  .opt.reco .reco-flag { display:block; }
+
+  .connector { width:5px; height:26px; background:var(--leaf); border-radius:3px; margin:2px 0; box-shadow:0 0 8px rgba(107,191,89,.5); }
+
+  /* 결과 요약 */
+  .summary { margin-top:20px; padding:16px 18px; border-radius:15px; background:linear-gradient(160deg,#f3faee,#e6f4de);
+    border:2.5px solid var(--leaf); }
+  .summary-title { font-family:'Jua'; font-size:14px; color:var(--leaf-dark); margin-bottom:10px; display:flex; align-items:center; gap:7px; }
+  .summary-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#fff; border:2px solid var(--leaf); border-radius:999px;
+    padding:6px 13px; font-size:12.5px; color:var(--leaf-dark); font-family:'Jua'; }
+  .chip .logo { width:18px; height:18px; display:grid; place-items:center; }
+  .chip .logo svg { width:100%; height:100%; }
+
+  /* 팝업 */
+  .overlay { position:fixed; inset:0; background:rgba(44,67,50,.45); display:none; place-items:center; z-index:50; padding:20px; }
+  .overlay.show { display:grid; }
+  .popup { background:var(--cream); border:3px solid var(--leaf-dark); border-radius:20px; padding:24px; max-width:360px; width:100%; text-align:center;
+    box-shadow:0 8px 0 var(--leaf-dark),0 14px 40px rgba(0,0,0,.25); animation:pop .22s cubic-bezier(.2,.9,.3,1.4); }
+  @keyframes pop { from{transform:scale(.85) translateY(10px);opacity:0;} to{transform:scale(1);opacity:1;} }
+  .popup .p-icon { width:60px; height:60px; margin:0 auto 12px; border-radius:16px; display:grid; place-items:center; padding:10px; font-size:30px;
+    background:#fff; border:3px solid var(--leaf-deep); box-shadow:0 4px 0 var(--leaf-deep); }
+  .popup .p-icon svg { width:100%; height:100%; }
+  .popup h3 { font-size:20px; margin-bottom:4px; color:var(--leaf-dark); }
+  .popup .p-role { display:inline-block; background:var(--leaf-soft); color:var(--leaf-deep); font-size:12px; padding:4px 13px; border-radius:999px; margin-bottom:13px; font-family:'Jua'; }
+  .popup .p-desc { font-size:13.5px; color:var(--ink-soft); line-height:1.65; margin-bottom:18px; text-align:left; }
+  .popup button { width:100%; cursor:pointer; font-family:'Jua'; font-size:14px; padding:12px; border-radius:12px; border:none;
+    background:#eef1ec; color:var(--ink-soft); border:2.5px solid #d3dbd2; box-shadow:0 4px 0 #d3dbd2; transition:all .12s; }
+
+  .actions { display:flex; justify-content:center; gap:12px; margin-top:20px; }
+  .action-btn { cursor:pointer; font-size:15px; padding:13px 26px; border-radius:14px; border:none; transition:all .12s; }
+  .action-save { background:linear-gradient(180deg,var(--leaf),var(--leaf-deep)); color:#fff; border:3px solid var(--leaf-dark); box-shadow:0 5px 0 var(--leaf-dark); }
+  .action-save:active { transform:translateY(3px); box-shadow:0 2px 0 var(--leaf-dark); }
+  .action-reset { background:#fff; color:var(--ink-soft); border:3px solid #cbd4ca; box-shadow:0 5px 0 #cbd4ca; }
+  .action-reset:active { transform:translateY(3px); box-shadow:0 2px 0 #cbd4ca; }
+
+  .note { text-align:center; margin:18px auto 0; max-width:660px; font-size:13px; color:#8a6520; line-height:1.6;
+    background:linear-gradient(160deg,#fff6df,#ffeec4); padding:13px 20px; border-radius:14px; border:2.5px solid var(--gold-deep); box-shadow:0 4px 0 rgba(232,165,46,.3); }
+  .note b { color:#6b4a10; font-family:'Jua'; }
+
+  @media (max-width:780px){
+    .hero h1{ font-size:23px; }
+    .track-wrap{ grid-template-columns:1fr; }
+    /* 갈림길은 세로로 쌓으면 '단계'로 착각하므로 좁은 화면에서도 가로 유지 */
+    .fork{ gap:7px; }
+    .opt{ padding:12px 6px 10px; }
+    .opt .logo{ width:34px; height:34px; }
+    .opt .opt-name{ font-size:12px; }
+    .opt .opt-role{ font-size:9px; }
+    .opt .reco-flag{ font-size:8.5px; padding:1px 6px; left:4px; }
+    .stage-label{ font-size:11.5px; }
+    .step-head .chosen-badge{ margin-left:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="capture">
+    <div class="hero">
+      <span class="ribbon">🌱 AI 활용 선도교사 · 바이브코딩</span>
+      <h1>바이브코딩 성장 경로</h1>
+      <p>내 활동에 맞는 코스를 고르고 → 갈림길에서 도구를 선택해 나만의 경로를 완성하세요!</p>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="st active" id="ind1" onclick="goStep(1)"><span class="dot">1</span> 무엇을 만들까</div>
+      <span class="arrow">→</span>
+      <div class="st" id="ind2" onclick="goStep(2)"><span class="dot">2</span> 어떤 도구로</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="screen on step1 pxbox" id="screen1">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <div class="step-title">무엇을 만들까요?<small>지금 나에게 맞는 코스를 골라보세요 — 정답은 없어요, 지금 내 상황에 맞는 것으로</small></div>
+      </div>
+      <div class="track-wrap">
+        <div class="track basic">
+          <div class="track-head"><span class="track-badge">기초</span><span class="track-title">처음 해보는 분</span></div>
+          <div class="track-sub">코딩이 낯설고, GAS가 처음이고, 일단 작동만 해도 좋은 분 — 택 1</div>
+          <div class="act-list" id="basicList"></div>
+          <div class="set-note">🧰 <b>GAS 코스</b> — 구글 앱스 스크립트로 만들고, 구글 시트에 저장하고, 링크로 바로 공유해요.</div>
+        </div>
+        <div class="track adv">
+          <div class="track-head"><span class="track-badge">심화</span><span class="track-title">더 해보고 싶은 분</span></div>
+          <div class="track-sub">GAS를 써봤고, 복잡한 기능·AI 피드백까지 넣고 싶은 분 — 택 1</div>
+          <div class="act-list" id="advList"></div>
+          <div class="set-note">🚀 <b>웹앱 코스</b> — 정적 웹앱으로 만들고, 필요하면 Firebase 저장·GitHub 관리·Vercel 배포까지.</div>
+          <div class="api-hint" onclick="showApiInfo()">✨ <b>Gemini API 무료 연동</b>으로 AI 피드백까지 가능 · ⓘ 자세히</div>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <span></span>
+        <button class="nav-btn nav-next" id="toStep2" onclick="goStep(2)" disabled>다음: 도구 고르기 →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="screen step2 pxbox" id="screen2">
+      <div class="step-head">
+        <div class="step-num">2</div>
+        <div class="step-title">어떤 도구로 만들까요?<small>내 코스의 흐름을 따라, 갈림길에서 하나씩 골라보세요</small></div>
+        <div class="chosen-badge" id="chosenBadge">활동 미선택</div>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div class="summary" id="summary"></div>
+      <div class="nav-btns">
+        <button class="nav-btn nav-back" onclick="goStep(1)">← 활동 다시 고르기</button>
+      </div>
+    </section>
+
+    <div class="note">
+      💡 <b>고급 도구일수록 더 좋은 것이 아니라, 더 복잡한 프로젝트에 필요한 도구입니다.</b><br>
+      지금 내 활동에 필요한 도구를 고르는 것이 가장 좋은 선택이에요.
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn action-reset" onclick="resetAll()">↺ 초기화</button>
+    <button class="action-btn action-save" id="saveBtn" onclick="saveImage()" style="display:none">📸 내 성장 경로 저장</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closePopup()">
+  <div class="popup" id="popup"></div>
+</div>
+
+<script>
+/* ===== 로고 ===== */
+const LOGO = {
+  chatgpt:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#10A37F" d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-3.99 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.52 2.9A5.98 5.98 0 0 0 13.26 22a6.05 6.05 0 0 0 5.77-4.19 5.98 5.98 0 0 0 3.99-2.9 6.05 6.05 0 0 0-.74-7.09Zm-9.02 12.6a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.78.78 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.06v5.58a4.5 4.5 0 0 1-4.5 4.49ZM3.6 18.3a4.47 4.47 0 0 1-.54-3.01l.14.08 4.78 2.76a.78.78 0 0 0 .78 0l5.84-3.37v2.33a.07.07 0 0 1-.03.06L9.73 19.95a4.5 4.5 0 0 1-6.14-1.65ZM2.34 7.9a4.48 4.48 0 0 1 2.34-1.97V11.6a.78.78 0 0 0 .39.68l5.84 3.37-2.02 1.17a.07.07 0 0 1-.07 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.9Zm16.6 3.86-5.84-3.37 2.02-1.17a.07.07 0 0 1 .07 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.67a.78.78 0 0 0-.4-.68Zm2.01-3.03-.14-.08-4.78-2.76a.78.78 0 0 0-.78 0L9.4 9.26V6.93a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66ZM8.3 12.86l-2.02-1.17a.07.07 0 0 1-.04-.06V6.05a4.5 4.5 0 0 1 7.37-3.45l-.14.08-4.78 2.76a.78.78 0 0 0-.39.68v6.74Zm1.1-2.37 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5v-3Z"/></svg>`,
+  claudecode:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="3" width="21" height="18" rx="3.5" fill="#2e4632"/><path d="M6 9l3 3-3 3" stroke="#D97757" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 15h6" stroke="#D97757" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  claude:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#D97757" d="M4.71 15.02 9.46 12.4l.08-.23-.08-.13H9.2l-.79-.05-2.7-.07-2.34-.1-2.27-.12-.57-.12L0 10.8l.06-.35.48-.32.69.06 1.51.1 2.27.16 1.64.1 2.44.25h.39l.05-.16-.13-.1-.1-.1L7.4 9.02 5.02 7.5 3.8 6.66l-.66-.44-.33-.42-.14-.92.6-.66.8.06.2.05.82.63 1.74 1.35 2.27 1.67.33.28.13-.1.02-.06-.15-.25-1.23-2.22-1.3-2.26-.6-.93-.15-.56a2.7 2.7 0 0 1-.1-.66l.69-.93L7.06 0l.92.12.39.34.57 1.3.92 2.06 1.44 2.8.42.83.22.78.09.24h.14V8.5l.12-1.55.21-1.9.2-2.44.08-.69.32-.78.64-.42.5.24.42.6-.06.4-.25 1.62-.48 2.52-.32 1.69h.19l.21-.22.86-1.14 1.44-1.8.63-.72.74-.78.48-.38h.9l.66.98-.3 1.02-.92 1.17-.77 1-1.1 1.48-.68 1.18.06.1.16-.02 2.5-.53 1.34-.25 1.61-.27.73.34.08.34-.29.71-1.71.42-2 .4-2.99.71-.04.03.04.05 1.35.13.58.03h1.41l2.63.2.69.45.41.55-.07.42-1.06.54-1.42-.34-3.32-.79-1.14-.28h-.16v.1l.95.93 1.74 1.57 2.18 2.03.11.5-.28.4-.29-.05-1.9-1.44-.73-.64-1.66-1.4h-.11v.15l.38.56 2.03 3.04.1.94-.14.3-.53.19-.58-.11-1.19-1.67-1.23-1.89-1-1.7-.12.07-.59 6.35-.28.32-.63.25-.53-.4-.28-.65.28-1.28.34-1.67.27-1.32.25-1.65.15-.55-.01-.03-.12.01-1.24 1.71-1.9 2.56-1.5 1.6-.36.15-.62-.32.06-.57.34-.51 2.07-2.63 1.25-1.63.8-.94-.01-.14h-.05L4.9 15.9l-1.35.17-.58-.55.07-.9.28-.29 2.34-1.62-.94.51Z"/></svg>`,
+  cursor:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#1A1A1A" d="M12 1.6 21.6 7v10L12 22.4 2.4 17V7L12 1.6Z"/><path fill="#4e9a55" d="M12 1.6 21.6 7 12 12.5 2.4 7 12 1.6Z"/><path fill="#8fcdf0" d="M12 12.5 21.6 7v10L12 22.4v-9.9Z"/><path fill="#6bbf59" d="M12 12.5 2.4 7v10L12 22.4v-9.9Z" opacity=".85"/></svg>`,
+  gas:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" fill="#4285F4"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="7" r="2.5" fill="#EA4335"/></svg>`,
+  sheets:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#0F9D58" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path fill="#fff" d="M8 12h8v1.5H8V12Zm0 3h8v1.5H8V15Zm0-6h8v1.5H8V9Z" opacity=".9"/><path fill="#087442" d="m14 2 6 6h-6V2Z"/></svg>`,
+  firebase:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#FFA000" d="m3.9 18.6 2.9-15c.1-.5.8-.6 1.1-.2l2.3 4.3-6.3 10.9Z"/><path fill="#F57F17" d="m3.9 18.6 6.3-10.9 1.9 3.6-8.2 7.3Z" opacity=".7"/><path fill="#FFCA28" d="m3.9 18.6 8.6-8.8 2.2-4.2c.2-.4.9-.4 1.1 0l3.4 12.9-9.4 5.2c-.4.2-.9.2-1.3 0l-4.6-5.1Z"/></svg>`,
+  supabase:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#3ECF8E" d="M13.4 22.6c-.6.7-1.7.3-1.7-.6v-8.3h5.6c1 0 1.6 1.2 1 2l-4.9 6.9Z"/><path fill="#3ECF8E" d="M10.6 1.4c.6-.7 1.7-.3 1.7.6v8.3H6.7c-1 0-1.6-1.2-1-2l4.9-6.9Z" opacity=".6"/></svg>`,
+  netlify:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#00C7B7" d="M12 1.5 22.5 12 12 22.5 1.5 12 12 1.5Zm0 4.2L5.7 12l6.3 6.3 6.3-6.3L12 5.7Z"/><path fill="#00C7B7" d="M12 8.5 15.5 12 12 15.5 8.5 12 12 8.5Z"/></svg>`,
+  vercel:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#000" d="M12 3 22 20H2L12 3Z"/></svg>`,
+  browser:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#4e9a55"/><circle cx="12" cy="12" r="4.2" fill="#fffdf5"/><circle cx="12" cy="12" r="2.4" fill="#3d8b47"/><path d="M12 7.8h8.6" stroke="#fffdf5" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M9 13.8 5 21" stroke="#fffdf5" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><path d="M15 13.8 19 21" stroke="#fffdf5" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>`,
+  nostore:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#8aa892" d="M4 5.5C4 4.4 7.6 3.5 12 3.5s8 .9 8 2v13c0 1.1-3.6 2-8 2s-8-.9-8-2v-13Z" opacity=".35"/><ellipse cx="12" cy="5.5" rx="8" ry="2" fill="#8aa892" opacity=".5"/><path d="M5 5 19 19" stroke="#6d8a72" stroke-width="2" stroke-linecap="round"/></svg>`,
+  github:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#24292f" d="M12 1.5a10.5 10.5 0 0 0-3.32 20.47c.53.1.72-.23.72-.5v-1.8c-2.92.63-3.54-1.4-3.54-1.4-.48-1.22-1.17-1.55-1.17-1.55-.95-.65.07-.64.07-.64 1.06.07 1.61 1.09 1.61 1.09.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.27-4.78-1.17-4.78-5.18 0-1.15.41-2.08 1.09-2.82-.11-.27-.47-1.34.1-2.79 0 0 .88-.28 2.88 1.07a10 10 0 0 1 5.24 0c2-1.35 2.88-1.07 2.88-1.07.57 1.45.21 2.52.1 2.79.68.74 1.09 1.67 1.09 2.82 0 4.02-2.46 4.9-4.8 5.16.38.33.71.97.71 1.96v2.9c0 .28.19.61.72.5A10.5 10.5 0 0 0 12 1.5Z"/></svg>`,
+  gemini:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#8E7CE6" d="M12 2c.4 5.3 4.7 9.6 10 10-5.3.4-9.6 4.7-10 10-.4-5.3-4.7-9.6-10-10 5.3-.4 9.6-4.7 10-10Z"/></svg>`,
+  htmlapp:`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="20" height="16" rx="3" fill="#e8f6df" stroke="#3d8b47" stroke-width="1.5"/><path d="M8.5 10 6 12.5l2.5 2.5M15.5 10 18 12.5l-2.5 2.5M13 9l-2 7" stroke="#3d8b47" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+
+/* ===== 활동 (STEP1) — 기초=GAS세트 / 심화=웹앱세트 ===== */
+const ACTIVITIES = [
+  { id:'sheet', tier:'basic', no:'①', emoji:'📝', name:'활동지 이식형', desc:'기존 종이 활동지를 웹앱으로' },
+  { id:'quiz',  tier:'basic', no:'③', emoji:'✅', name:'형성평가·퀴즈형', desc:'OX·단답형 퀴즈 → 즉각 피드백' },
+  { id:'sim',   tier:'basic', no:'②', emoji:'🔬', name:'개념 시각화·시뮬레이션형', desc:'개념·현상을 눈으로 보고 조작' },
+  { id:'path',  tier:'adv', no:'④', emoji:'🧭', name:'학생 선택형 학습경로', desc:'선택에 따라 갈라지는 맞춤 경로' },
+  { id:'group', tier:'adv', no:'⑤', emoji:'💬', name:'모둠 협업·의견 수집형', desc:'여러 학생 의견을 모아 함께 보기' },
+  { id:'game',  tier:'adv', no:'🎮', emoji:'🎮', name:'미션·게임형 학습', desc:'난이도별 미션으로 스스로 도전' },
+];
+
+/* ===== 도구 정의 ===== */
+const TOOLS = {
+  chatgpt_solo:{ logo:'chatgpt', name:'ChatGPT', role:'대화형 AI', desc:'대화하듯 요청하면 코드를 만들어줘요. 설치 없이 브라우저에서 바로 시작.<br><br><b style="color:#3d8b47">💚 무료로도 여유 있게 실습할 수 있어요. 오늘 실습에 추천!</b>' },
+  claude_solo:{ logo:'claude', name:'Claude', role:'대화형 AI', desc:'대화하듯 요청하면 코드를 만들어줘요. 코드 품질이 좋다는 평이 많아요.<br><br><b style="color:#c98b2e">⚠️ 무료 사용량이 적어 실습 도중 막힐 수 있어요. 유료 이용 중이라면 추천!</b>' },
+  chatgpt:{ logo:'chatgpt', name:'대화형 AI', role:'ChatGPT · Claude', desc:'웹에서 대화하듯 코드를 만드는 가장 익숙한 방식. 설치 없이 바로 시작할 수 있어요.<br><br><b style="color:#3d8b47">💚 무료로 시작한다면 ChatGPT가 사용량이 여유로워요.</b>' },
+  claudecode:{ logo:'claudecode', name:'Claude Code·Codex', role:'AI 에이전트', desc:'AI가 여러 파일을 스스로 읽고 고치며 작업해요. 조금 더 큰 프로젝트에 적합.' },
+  cursor:{ logo:'cursor', name:'Cursor', role:'AI 코드 에디터', desc:'AI가 내장된 전문 코드 에디터. 코드 전체 맥락을 이해하고 함께 수정해요.' },
+  gas:{ logo:'gas', name:'GAS', role:'구글 앱스 스크립트', desc:'설치 없이 브라우저에서 구글 시트·문서와 연결된 웹앱을 만드는 가장 쉬운 출발점.' },
+  nostore:{ logo:'nostore', name:'저장 없음', role:'앱 안에서 처리', desc:'따로 저장할 필요가 없는 앱. 시뮬레이션·퀴즈처럼 그 자리에서 보여주고 끝나는 활동에 어울려요.' },
+  sheets:{ logo:'sheets', name:'구글 시트', role:'간편 데이터', desc:'익숙한 스프레드시트를 그대로 데이터베이스처럼. GAS와 한 몸으로 학생 응답을 모으기 좋아요.' },
+  firebase:{ logo:'firebase', name:'Firebase', role:'실시간 백엔드', desc:'실시간 저장·로그인을 한 번에. 여러 학생의 결과물을 동시에 누적·저장할 때 강력해요.' },
+  supabase:{ logo:'supabase', name:'Supabase', role:'SQL 백엔드', desc:'관계형 데이터베이스(SQL) 기반 오픈소스 백엔드. 구조화된 데이터를 체계적으로 다룰 때.' },
+  gasdeploy:{ logo:'gas', name:'GAS 웹앱 배포', role:'즉시 링크 공유', desc:'스크립트를 웹앱 URL로 배포. 링크나 QR만 나눠주면 누구나 바로 사용할 수 있어요.' },
+  local:{ logo:'browser', name:'로컬 실행', role:'브라우저로 열기', desc:'HTML 파일을 더블클릭해 브라우저로 바로 실행. 서버·인터넷 없이 혼자 완결되는 앱에 딱.' },
+  github:{ logo:'github', name:'GitHub', role:'코드 관리·포트폴리오', desc:'만든 코드를 저장·버전 관리하고, 내 작업이 쌓이는 포트폴리오가 돼요. Netlify·Vercel과 연결하면 코드만 올려도 자동 배포됩니다.' },
+  htmlapp:{ logo:'htmlapp', name:'HTML 웹앱', role:'정적 웹앱 제작', desc:'HTML·CSS·JS 한 파일로 만드는 웹앱. 외부 데이터 없이 혼자 완결되며, 어디서든 열리고 배포도 자유로워요.' },
+  netlify:{ logo:'netlify', name:'Netlify', role:'정적 호스팅', desc:'웹앱 파일을 드래그 한 번으로 인터넷에 올리는 손쉬운 호스팅.' },
+  vercel:{ logo:'vercel', name:'Vercel', role:'고급 배포', desc:'현대적 웹 프레임워크에 최적화된 빠른 배포 플랫폼. GitHub 연결로 자동 배포가 정석.' },
+};
+
+/* ===== 세트별 경로 정의 =====
+   각 stage: fixed(고정 노드) 또는 fork(갈림길, 옵션 중 택1)
+*/
+const SETS = {
+  basic: {
+    label:'GAS 코스',
+    stages:[
+      { type:'fork', key:'ai', label:'① 어떤 AI로 만들까?', reco:'chatgpt_solo', opts:['chatgpt_solo','claude_solo'] },
+      { type:'fixed', label:'② 도구는 GAS', tool:'gas' },
+      { type:'fork', key:'store', label:'③ 저장은 어떻게?', reco:null, opts:['nostore','sheets'] },
+      { type:'fork', key:'deploy', label:'④ 어떻게 보여줄까?', reco:null, opts:['local','gasdeploy'] },
+    ]
+  },
+  adv: {
+    label:'웹앱 코스',
+    stages:[
+      { type:'fork', key:'ai', label:'① 어떤 AI 도구로?', reco:'chatgpt', opts:['chatgpt','claudecode','cursor'] },
+      { type:'fixed', label:'② 정적 웹앱으로 제작', tool:'htmlapp' },
+      { type:'fork', key:'store', label:'③ 데이터 저장은?', reco:'firebase', opts:['firebase','supabase'] },
+      { type:'fixed', label:'④ 코드 관리·포트폴리오', tool:'github' },
+      { type:'fork', key:'deploy', label:'⑤ 어디에 배포할까?', reco:'netlify', opts:['netlify','vercel'] },
+    ]
+  }
+};
+/* 심화 ② 는 "정적 웹앱 제작"이라 GAS 로고 대신 별도 표기가 필요 → 아래 렌더에서 처리 */
+
+let state = { activity:null, step:1, picks:{} };
+try { const s=localStorage.getItem('vibe_path_v1'); if(s){ const p=JSON.parse(s); state.activity=p.activity||null; state.picks=p.picks||{}; } } catch(e){}
+if(state.activity && !ACTIVITIES.some(a=>a.id===state.activity)) { state.activity=null; state.picks={}; }
+function persist(){ try{ localStorage.setItem('vibe_path_v1', JSON.stringify({activity:state.activity, picks:state.picks})); }catch(e){} }
+
+function curTier(){ const a=ACTIVITIES.find(x=>x.id===state.activity); return a?a.tier:null; }
+function curSet(){ const t=curTier(); return t?SETS[t]:null; }
+
+/* STEP1 */
+function actCardHTML(a){
+  return `<span class="pick">✓</span><div class="act-no">${a.no}</div><div class="act-emoji">${a.emoji}</div>
+    <div class="act-body"><div class="act-name">${a.name}</div><div class="act-desc">${a.desc}</div></div>`;
+}
+function renderActs(){
+  const basic=document.getElementById('basicList'); basic.innerHTML='';
+  const adv=document.getElementById('advList'); adv.innerHTML='';
+  ACTIVITIES.forEach(a=>{
+    const c=document.createElement('div'); c.className='act-card'+(state.activity===a.id?' sel':'');
+    c.innerHTML=actCardHTML(a);
+    c.onclick=()=>{
+      if(state.activity!==a.id){ state.activity=a.id; state.picks={}; } else { state.activity=null; state.picks={}; }
+      renderAll();
+    };
+    (a.tier==='basic'?basic:adv).appendChild(c);
+  });
+  const nextBtn=document.getElementById('toStep2');
+  if(nextBtn) nextBtn.disabled = !state.activity;
+}
+
+/* STEP2 경로 흐름 */
+function toolNode(id, extraName){
+  const t=TOOLS[id];
+  const name = extraName || t.name;
+  return { logo:t.logo, name, role:t.role };
+}
+function renderFlow(){
+  const flow=document.getElementById('flow'); flow.innerHTML='';
+  const set=curSet();
+  if(!set){ flow.innerHTML='<div style="text-align:center;color:var(--ink-soft);padding:20px">먼저 활동을 선택해주세요.</div>'; return; }
+
+  set.stages.forEach((stage,idx)=>{
+    if(idx>0){ const c=document.createElement('div'); c.className='connector'; flow.appendChild(c); }
+    const wrap=document.createElement('div');
+    wrap.className='stage'+(stage.type==='fork'&&stage.opts.length===3?' wide':'');
+    const lbl=document.createElement('div'); lbl.className='stage-label';
+    lbl.innerHTML = stage.label + (stage.type==='fork' ? '<span class="pick-hint">택 1</span>' : '');
+    wrap.appendChild(lbl);
+
+    if(stage.type==='fixed'){
+      const t=TOOLS[stage.tool];
+      const nm = stage.altName || t.name;
+      const node=document.createElement('div'); node.className='fixed-node';
+      node.innerHTML=`<div class="logo">${LOGO[t.logo]}</div>
+        <div class="fn-body"><div class="fn-name">${nm}</div><div class="fn-role">${t.role}</div></div>
+        <div class="fn-lock">필수</div>`;
+      node.onclick=()=>showToolInfo(stage.tool, nm);
+      wrap.appendChild(node);
+    } else {
+      const fork=document.createElement('div');
+      fork.className='fork '+(stage.opts.length===3?'three':'two');
+      stage.opts.forEach(optId=>{
+        const t=TOOLS[optId];
+        const chosen = state.picks[stage.key]===optId;
+        const isReco = stage.reco===optId && !state.picks[stage.key];
+        const o=document.createElement('div'); o.className='opt'+(chosen?' sel':'')+(isReco?' reco':'');
+        o.innerHTML=`<span class="pick">✓</span><span class="reco-flag">⭐추천</span>
+          <div class="logo">${LOGO[t.logo]}</div>
+          <div class="opt-name">${t.name}</div>
+          <div class="opt-role">${t.role}</div>`;
+        o.onclick=(e)=>{
+          state.picks[stage.key] = (state.picks[stage.key]===optId? null : optId);
+          renderAll();
+        };
+        fork.appendChild(o);
+      });
+      wrap.appendChild(fork);
+    }
+    flow.appendChild(wrap);
+  });
+  renderSummary();
+  updateBadge();
+}
+
+function renderSummary(){
+  const set=curSet(); const box=document.getElementById('summary');
+  if(!set){ box.style.display='none'; return; }
+  box.style.display='block';
+  const chips=[];
+  set.stages.forEach(stage=>{
+    if(stage.type==='fixed'){
+      const t=TOOLS[stage.tool]; const nm=stage.altName||t.name;
+      chips.push(`<span class="chip"><span class="logo">${LOGO[t.logo]}</span>${nm}</span>`);
+    } else {
+      const pick=state.picks[stage.key];
+      if(pick){ const t=TOOLS[pick]; chips.push(`<span class="chip"><span class="logo">${LOGO[t.logo]}</span>${t.name}</span>`); }
+      else { chips.push(`<span class="chip" style="border-style:dashed;color:var(--ink-soft);border-color:#cbd4ca">· 미선택 ·</span>`); }
+    }
+  });
+  const a=ACTIVITIES.find(x=>x.id===state.activity);
+  box.innerHTML=`<div class="summary-title">🎯 ${a.emoji} ${a.name} — 나의 도구 경로</div><div class="summary-chips">${chips.join('')}</div>`;
+}
+
+function updateBadge(){
+  const badge=document.getElementById('chosenBadge');
+  const a=ACTIVITIES.find(x=>x.id===state.activity);
+  if(!a){ badge.className='chosen-badge'; badge.textContent='활동 미선택'; return; }
+  const tierLabel=a.tier==='basic'?'기초':'심화';
+  badge.className='chosen-badge'+(a.tier==='adv'?' adv':'');
+  badge.innerHTML=`<span class="tier">${tierLabel}</span> ${a.emoji} ${a.name}`;
+}
+
+function renderAll(){ renderActs(); renderFlow(); persist(); }
+
+/* 단계 전환 */
+function goStep(n){
+  if(n===2 && !state.activity) return;
+  state.step=n;
+  document.getElementById('screen1').classList.toggle('on', n===1);
+  document.getElementById('screen2').classList.toggle('on', n===2);
+  document.getElementById('ind1').className='st '+(n===1?'active':(state.activity?'done':''));
+  document.getElementById('ind2').className='st '+(n===2?'active':'');
+  const saveBtn=document.getElementById('saveBtn');
+  if(saveBtn) saveBtn.style.display=(n===2?'':'none');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* 팝업 */
+function showToolInfo(id, overrideName){
+  const t=TOOLS[id]; const p=document.getElementById('popup');
+  p.innerHTML=`<div class="p-icon">${LOGO[t.logo]}</div>
+    <h3>${overrideName||t.name}</h3>
+    <div class="p-role">${t.role}</div>
+    <div class="p-desc">${t.desc}</div>
+    <button onclick="closePopup()">닫기</button>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function showApiInfo(){
+  const p=document.getElementById('popup');
+  p.innerHTML=`<div class="p-icon" style="background:linear-gradient(160deg,#efe9fb,#e2d9f7);border-color:#8E7CE6;box-shadow:0 4px 0 #6f5cc9">${LOGO.gemini}</div>
+    <h3 style="color:#6f5cc9">Gemini API 연동</h3>
+    <div class="p-role" style="background:#efe9fb;color:#6f5cc9">AI 피드백을 앱에 넣고 싶다면</div>
+    <div class="p-desc">만든 웹앱에서 학생 답변에 <b>AI가 즉석 피드백</b>을 주게 하려면 Gemini API를 연결하면 돼요.
+      구글에서 <b>무료 사용량</b>을 제공하니, 수업용 소규모라면 비용 없이 체험할 수 있어요.<br><br>
+      <span style="color:#c98b2e">💡 오늘은 "이런 것도 가능하다"만 알아두세요. 실제 연동은 API 키를 발급받아 코드에 넣는 단계로, 심화 과정에서 다뤄요.</span></div>
+    <button onclick="closePopup()">알겠어요</button>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function closePopup(){ document.getElementById('overlay').classList.remove('show'); }
+
+function resetAll(){ state={activity:null,step:1,picks:{}}; renderAll(); goStep(1); }
+function saveImage(){
+  html2canvas(document.getElementById('screen2'),{backgroundColor:'#fffdf5',scale:2}).then(c=>{
+    const l=document.createElement('a'); l.download='나의_바이브코딩_경로.png'; l.href=c.toDataURL('image/png'); l.click();
+  });
+}
+
+renderAll();
+goStep(state.activity ? (state.step||1) : 1);
+</script>
+</body>
+</html>
